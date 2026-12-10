@@ -2,6 +2,7 @@
 using SalesDataAnalyticsDashboard.Data;
 using SalesDataAnalyticsDashboard.Models;
 using System;
+using System.Globalization;
 using System.Linq;
 
 namespace SalesDataAnalyticsDashboard.Services;
@@ -109,4 +110,81 @@ public static class DashboardService
 			Console.WriteLine("This customer has no purchases.");
 		}
 	}
+
+	// -------------------------------------------------------------------------------------  A — Sales Report ---------------------------------------------------------------------------
+
+	// Display Sales Report with customer and product details and Sort reports by revenue.
+	public static void DisplaySalesReport(DataStore data, SalesSortOption sortOption)
+	{
+		var salesReport = data.Sales
+			.Select(s =>
+			{
+				var customer = data.Customers
+					.First(c => c.Id == s.CustomerId);
+
+				var product = data.Products
+					.First(p => p.Id == s.ProductId);
+
+				return new
+				{
+					SaleId = s.Id,
+					CustomerName = customer.Name,
+					ProductName = product.Name,
+					ProductQuantity = s.Quantity,
+					Total = product.Price * s.Quantity,
+					SaleDate = s.SaleDate
+				};
+			});
+
+		switch (sortOption)
+		{
+			case SalesSortOption.Revenue:
+				salesReport = salesReport
+					.OrderByDescending(s => s.Total);
+				break;
+
+			case SalesSortOption.Quantity:
+				salesReport = salesReport
+					.OrderByDescending(s => s.ProductQuantity);
+				break;
+
+			case SalesSortOption.Date:
+				salesReport = salesReport
+					.OrderByDescending(s => s.SaleDate);
+				break;
+		}
+
+		Console.WriteLine("\n============================== SALES REPORT ==============================");
+
+		Console.WriteLine(
+			"ID".PadRight(8) +
+			"CUSTOMER".PadRight(18) +
+			"PRODUCT".PadRight(18) +
+			"QTY".PadRight(8) +
+			"TOTAL".PadRight(15) +
+			"DATE");
+
+		Console.WriteLine(new string('-', 85));
+
+		foreach (var sale in salesReport)
+		{
+			Console.WriteLine(
+				sale.SaleId.ToString().PadRight(8) +
+				sale.CustomerName.PadRight(18) +
+				sale.ProductName.PadRight(18) +
+				sale.ProductQuantity.ToString().PadRight(8) +
+				sale.Total.ToString("N2").PadRight(15) +
+				sale.SaleDate.ToString("dd/MM/yyyy"));
+		}
+
+		Console.WriteLine(new string('-', 85));
+	}
+
+	// Display Sales Report with customer and product details and Sort reports by revenue.
+
 }
+
+
+
+
+

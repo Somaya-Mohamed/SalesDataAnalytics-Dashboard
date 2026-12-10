@@ -1,9 +1,8 @@
-﻿
-using SalesDataAnalyticsDashboard.Data;
+﻿using SalesDataAnalyticsDashboard.Data;
 using System;
 using System.Linq;
 
-namespace SalesDataAnalyticsDashboard.Services;
+namespace SalesDataAnalyticsDashboard.Services.Tasks_Practice;
 
 public static class Task02_FilteringAndQuantifiers
 {
@@ -189,7 +188,7 @@ public static class Task02_FilteringAndQuantifiers
 		}
 	}
 
-	// Run all Task 02 examples and practice problems.
+	// Run 
 	public static void Run(DataStore data)
 	{
 		Console.WriteLine("\n========== TASK 02: CORE EXAMPLES ==========");

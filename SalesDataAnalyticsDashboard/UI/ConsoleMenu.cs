@@ -1,6 +1,8 @@
 ﻿
 using SalesDataAnalyticsDashboard.Data;
+using SalesDataAnalyticsDashboard.Models;
 using SalesDataAnalyticsDashboard.Services;
+using SalesDataAnalyticsDashboard.Services.Tasks_Practice;
 using System;
 
 namespace SalesDataAnalyticsDashboard.UI;
@@ -70,6 +72,7 @@ public class ConsoleMenu
 			WriteOption("2", "Filter Sales By Amount");
 			WriteOption("3", "Display Customers With Purchases");
 			WriteOption("4", "Find Sales By Customer");
+			WriteOption("5", "Display Sales Report");
 			WriteOption("0", "Back to Main Menu");
 
 			Console.WriteLine();
@@ -119,6 +122,11 @@ public class ConsoleMenu
 					Pause();
 					break;
 
+				case "5":
+					DisplaySalesReportMenu(_data);
+					Pause();
+					break;
+
 				case "0":
 					goBack = true;
 					break;
@@ -129,6 +137,42 @@ public class ConsoleMenu
 					break;
 			}
 		}
+	}
+
+	private static void DisplaySalesReportMenu(DataStore data)
+	{
+		Console.WriteLine("\n========== SALES REPORT ==========");
+		Console.WriteLine("1. Sort By Revenue");
+		Console.WriteLine("2. Sort By Quantity");
+		Console.WriteLine("3. Sort By Date");
+
+		int choice = ReadInt("Choose sorting option: ");
+
+		SalesSortOption sortOption;
+
+		switch (choice)
+		{
+			case 1:
+				sortOption = SalesSortOption.Revenue;
+				break;
+
+			case 2:
+				sortOption = SalesSortOption.Quantity;
+				break;
+
+			case 3:
+				sortOption = SalesSortOption.Date;
+				break;
+
+			default:
+				WriteError("Invalid sorting option.");
+				Pause();
+				return;
+		}
+
+		DashboardService.DisplaySalesReport(data, sortOption);
+
+		Pause();
 	}
 
 	// LINQ practice menu.

@@ -1,7 +1,7 @@
 ﻿using SalesDataAnalyticsDashboard.Data;
 using SalesDataAnalyticsDashboard.Models;
 
-namespace SalesDataAnalyticsDashboard.Services;
+namespace SalesDataAnalyticsDashboard.Services.Tasks_Practice;
 
 public static class Task01_ExecutionConcepts
 {
