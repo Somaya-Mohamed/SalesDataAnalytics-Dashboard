@@ -3,6 +3,8 @@ using SalesDataAnalyticsDashboard.Data;
 using SalesDataAnalyticsDashboard.Models;
 using SalesDataAnalyticsDashboard.Services;
 using SalesDataAnalyticsDashboard.Services.Tasks_Practice;
+using System.Collections.Generic;
+using System.Globalization;
 using System;
 
 namespace SalesDataAnalyticsDashboard.UI;
@@ -68,11 +70,11 @@ public class ConsoleMenu
 			Console.Clear();
 			DisplayHeader("SALES DASHBOARD");
 
-			WriteOption("1", "Display Expensive Products");
-			WriteOption("2", "Filter Sales By Amount");
-			WriteOption("3", "Display Customers With Purchases");
-			WriteOption("4", "Find Sales By Customer");
-			WriteOption("5", "Display Sales Report");
+			WriteOption("1", "A - Sales Reports");
+			WriteOption("2", "B - Sales Search & Filtering");
+			WriteOption("3", "C - Sales Analytics");
+			WriteOption("4", "D - Report Management");
+			WriteOption("5", "More Queries");
 			WriteOption("0", "Back to Main Menu");
 
 			Console.WriteLine();
@@ -83,48 +85,27 @@ public class ConsoleMenu
 			switch (choice)
 			{
 				case "1":
-					decimal minimumPrice = ReadDecimal(
-						"\nEnter minimum product price: ");
-
-					Console.WriteLine();
-					DashboardService.DisplayExpensiveProducts(
-						_data, minimumPrice);
-
-					Pause();
+					DisplaySalesReportMenu();
 					break;
 
 				case "2":
-					decimal amount = ReadDecimal(
-						"\nEnter minimum sale amount: ");
-
-					Console.WriteLine();
-					DashboardService.FilterSalesAboveAmount(
-						_data, amount);
-
-					Pause();
+					ShowSalesSearchMenu();
 					break;
 
 				case "3":
-					Console.WriteLine();
-					DashboardService.DisplayCustomersWithPurchases(_data);
-
+					// C - Sales Analytics will be implemented later.
+					WriteError("Sales Analytics is not implemented yet.");
 					Pause();
 					break;
 
 				case "4":
-					int customerId = ReadInt(
-						"\nEnter customer ID: ");
-
-					Console.WriteLine();
-					DashboardService.DisplayCustomerSales(
-						_data, customerId);
-
+					// D - Report Management will be implemented later.
+					WriteError("Report Management is not implemented yet.");
 					Pause();
 					break;
 
 				case "5":
-					DisplaySalesReportMenu(_data);
-					Pause();
+					ShowMoreQueriesMenu();
 					break;
 
 				case "0":
@@ -132,47 +113,60 @@ public class ConsoleMenu
 					break;
 
 				default:
-					WriteError("\nInvalid option. Please try again.");
+					WriteError("Invalid option. Please try again.");
 					Pause();
 					break;
 			}
 		}
 	}
 
-	private static void DisplaySalesReportMenu(DataStore data)
+	private void DisplaySalesReportMenu()
 	{
-		Console.WriteLine("\n========== SALES REPORT ==========");
-		Console.WriteLine("1. Sort By Revenue");
-		Console.WriteLine("2. Sort By Quantity");
-		Console.WriteLine("3. Sort By Date");
+		bool goBack = false;
 
-		int choice = ReadInt("Choose sorting option: ");
-
-		SalesSortOption sortOption;
-
-		switch (choice)
+		while (!goBack)
 		{
-			case 1:
-				sortOption = SalesSortOption.Revenue;
-				break;
+			Console.Clear();
+			DisplayHeader("A - SALES REPORTS");
 
-			case 2:
-				sortOption = SalesSortOption.Quantity;
-				break;
+			WriteOption("1", "Sort By Revenue (Highest to Lowest)");
+			WriteOption("2", "Sort By Quantity (Highest to Lowest)");
+			WriteOption("3", "Sort By Date (Newest to Oldest)");
+			WriteOption("0", "Back to Dashboard");
 
-			case 3:
-				sortOption = SalesSortOption.Date;
-				break;
+			Console.WriteLine();
+			int choice = ReadInt("Choose sorting option: ");
 
-			default:
-				WriteError("Invalid sorting option.");
-				Pause();
-				return;
+			SalesSortOption sortOption;
+
+			switch (choice)
+			{
+				case 1:
+					sortOption = SalesSortOption.Revenue;
+					break;
+
+				case 2:
+					sortOption = SalesSortOption.Quantity;
+					break;
+
+				case 3:
+					sortOption = SalesSortOption.Date;
+					break;
+
+				case 0:
+					goBack = true;
+					continue;
+
+				default:
+					WriteError("Invalid sorting option.");
+					Pause();
+					continue;
+			}
+
+			Console.Clear();
+			DashboardService.DisplaySalesReport(_data, sortOption);
+			Pause();
 		}
-
-		DashboardService.DisplaySalesReport(data, sortOption);
-
-		Pause();
 	}
 
 	// LINQ practice menu.
@@ -226,6 +220,145 @@ public class ConsoleMenu
 		}
 	}
 
+	private void ShowMoreQueriesMenu()
+	{
+		bool goBack = false;
+
+		while (!goBack)
+		{
+			Console.Clear();
+			DisplayHeader("MORE QUERIES");
+
+			WriteOption("1", "Display Expensive Products");
+			WriteOption("2", "Filter Sales By Amount");
+			WriteOption("3", "Display Customers With Purchases");
+			WriteOption("0", "Back to Dashboard");
+
+			Console.WriteLine();
+			int choice = ReadInt("Select an option: ");
+
+			switch (choice)
+			{
+				case 1:
+					decimal minimumPrice = ReadDecimal(
+						"\nEnter minimum product price: ");
+
+					Console.WriteLine();
+					DashboardService.DisplayExpensiveProducts(
+						_data, minimumPrice);
+
+					Pause();
+					break;
+
+				case 2:
+					decimal amount = ReadDecimal(
+						"\nEnter minimum sale amount: ");
+
+					Console.WriteLine();
+					DashboardService.FilterSalesAboveAmount(
+						_data, amount);
+
+					Pause();
+					break;
+
+				case 3:
+					Console.WriteLine();
+					DashboardService.DisplayCustomersWithPurchases(_data);
+
+					Pause();
+					break;
+
+				case 0:
+					goBack = true;
+					break;
+
+				default:
+					WriteError("Invalid option.");
+					Pause();
+					break;
+			}
+		}
+	}
+
+	private void ShowSalesSearchMenu()
+	{
+		bool goBack = false;
+
+		while (!goBack)
+		{
+			Console.Clear();
+			DisplayHeader("B - SALES SEARCH & FILTERING");
+
+			WriteOption("1", "Search Sales By Customer");
+			WriteOption("2", "Search Sales By Product");
+			WriteOption("3", "Search Sales By Category");
+			WriteOption("4", "Filter Sales By Date Range");
+			WriteOption("0", "Back to Dashboard");
+
+			Console.WriteLine();
+			int choice = ReadInt("Select an option: ");
+
+			switch (choice)
+			{
+				case 1:
+					int customerId = ReadInt("\nEnter customer ID: ");
+
+					Console.Clear();
+					DashboardService.DisplaySalesByCustomer(
+						_data, customerId);
+
+					Pause();
+					break;
+
+				case 2:
+					int productId = ReadInt("\nEnter product ID: ");
+
+					Console.Clear();
+					DashboardService.DisplaySalesByProduct(
+						_data, productId);
+
+					Pause();
+					break;
+
+				case 3:
+					int categoryId = ReadInt("\nEnter category ID: ");
+
+					Console.Clear();
+					DashboardService.DisplaySalesByCategory(
+						_data, categoryId);
+
+					Pause();
+					break;
+
+				case 4:
+					DateTime startDate = ReadDate("\nEnter start date (dd/MM/yyyy): ");
+					DateTime endDate = ReadDate("Enter end date (dd/MM/yyyy): ");
+
+					if (endDate.Date < startDate.Date)
+					{
+						WriteError("End date cannot be earlier than start date.");
+						Pause();
+						break;
+					}
+
+					Console.Clear();
+					DashboardService.DisplaySalesByDateRange(
+						_data, startDate, endDate);
+
+					Pause();
+					break;
+
+				case 0:
+					goBack = true;
+					break;
+
+				default:
+					WriteError("Invalid option.");
+					Pause();
+					break;
+			}
+		}
+	}
 	// Display a formatted application header.
 	private static void DisplayHeader(string title)
 	{
@@ -315,6 +448,27 @@ public class ConsoleMenu
 			}
 
 			WriteError("Invalid ID. Please enter a valid integer.");
+		}
+	}
+
+	// Read a valid date value from the user.
+	private static DateTime ReadDate(string message)
+	{
+		while (true)
+		{
+			WritePrompt(message);
+
+			if (DateTime.TryParseExact(
+				Console.ReadLine(),
+				"dd/MM/yyyy",
+				CultureInfo.InvariantCulture,
+				DateTimeStyles.None,
+				out DateTime value))
+			{
+				return value;
+			}
+
+			WriteError("Invalid date. Please enter a date in dd/MM/yyyy format.");
 		}
 	}
 }

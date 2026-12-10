@@ -9,111 +9,12 @@ namespace SalesDataAnalyticsDashboard.Services;
 
 public static class DashboardService
 {
-	// Display products whose prices exceed a specified amount.
-	public static void DisplayExpensiveProducts(DataStore data, decimal minimumPrice)
-	{
-		var products = data.Products
-			.Where(p => p.Price > minimumPrice);
 
-		Console.WriteLine($"\nProducts above {minimumPrice}:");
-
-		foreach (var product in products)
-		{
-			Console.WriteLine(
-				$"Product ID: {product.Id}, " +
-				$"Name: {product.Name}, " +
-				$"Price: {product.Price}");
-		}
-	}
-
-	// Display sales whose total amount exceeds a specified amount.
-	public static void FilterSalesAboveAmount(DataStore data, decimal amount)
-	{
-		var sales = data.Sales
-			.Where(s =>
-			{
-				Product product = data.Products
-					.First(p => p.Id == s.ProductId);
-
-				return product.Price * s.Quantity > amount;
-			});
-
-		Console.WriteLine($"\nSales above {amount}:");
-
-		foreach (var sale in sales)
-		{
-			Product product = data.Products
-				.First(p => p.Id == sale.ProductId);
-
-			decimal totalAmount = product.Price * sale.Quantity;
-
-			Console.WriteLine(
-				$"Sale ID: {sale.Id}, " +
-				$"Product: {product.Name}, " +
-				$"Quantity: {sale.Quantity}, " +
-				$"Total Amount: {totalAmount}");
-		}
-	}
-
-	// Display customers who have at least one purchase.
-	public static void DisplayCustomersWithPurchases(DataStore data)
-	{
-		var customers = data.Customers
-			.Where(c => data.Sales.Any(s => s.CustomerId == c.Id));
-
-		Console.WriteLine("\nCustomers With Purchases:");
-
-		foreach (var customer in customers)
-		{
-			Console.WriteLine(
-				$"Customer ID: {customer.Id}, Name: {customer.Name}");
-		}
-	}
-
-	// Display all sales belonging to a selected customer.
-	public static void DisplayCustomerSales(DataStore data, int customerId)
-	{
-		var customer = data.Customers
-			.FirstOrDefault(c => c.Id == customerId);
-
-		if (customer == null)
-		{
-			Console.WriteLine("Customer not found.");
-			return;
-		}
-
-		var sales = data.Sales
-			.Where(s => s.CustomerId == customerId);
-
-		Console.WriteLine($"\nSales for {customer.Name}:");
-
-		bool hasSales = false;
-
-		foreach (var sale in sales)
-		{
-			hasSales = true;
-
-			Product product = data.Products
-				.First(p => p.Id == sale.ProductId);
-
-			decimal totalAmount = product.Price * sale.Quantity;
-
-			Console.WriteLine(
-				$"Sale ID: {sale.Id}, " +
-				$"Product: {product.Name}, " +
-				$"Quantity: {sale.Quantity}, " +
-				$"Total: {totalAmount}");
-		}
-
-		if (!hasSales)
-		{
-			Console.WriteLine("This customer has no purchases.");
-		}
-	}
+	#region A - Sales Report
 
 	// -------------------------------------------------------------------------------------  A — Sales Report ---------------------------------------------------------------------------
 
-	// Display Sales Report with customer and product details and Sort reports by revenue.
+	// Display Sales Report with customer and product details and Sort reports by Revenue , Quantity , Date. 
 	public static void DisplaySalesReport(DataStore data, SalesSortOption sortOption)
 	{
 		var salesReport = data.Sales
@@ -179,10 +80,231 @@ public static class DashboardService
 
 		Console.WriteLine(new string('-', 85));
 	}
+	#endregion
 
-	// Display Sales Report with customer and product details and Sort reports by revenue.
+	#region B — Sales Search & Filtering
+	// -------------------------------------------------------------------------------------  B — Sales Search & Filtering ---------------------------------------------------------------------------
+
+	// Display all sales belonging to a selected customer.
+	public static void DisplayCustomerSales(DataStore data, int customerId)
+	{
+		var customer = data.Customers
+			.FirstOrDefault(c => c.Id == customerId);
+
+		if (customer == null)
+		{
+			Console.WriteLine("Customer not found.");
+			return;
+		}
+
+		var sales = data.Sales
+			.Where(s => s.CustomerId == customerId);
+
+		Console.WriteLine($"\nSales for {customer.Name}:");
+
+		bool hasSales = false;
+
+		foreach (var sale in sales)
+		{
+			hasSales = true;
+
+			Product product = data.Products
+				.First(p => p.Id == sale.ProductId);
+
+			decimal totalAmount = product.Price * sale.Quantity;
+
+			Console.WriteLine(
+				$"Sale ID: {sale.Id}, " +
+				$"Product: {product.Name}, " +
+				$"Quantity: {sale.Quantity}, " +
+				$"Total: {totalAmount}");
+		}
+
+		if (!hasSales)
+		{
+			Console.WriteLine("This customer has no purchases.");
+		}
+	}
+
+	// Search sales by customer.
+	public static void DisplaySalesByCustomer(DataStore data, int customerId)
+	{
+		var customer = data.Customers
+			.FirstOrDefault(c => c.Id == customerId);
+
+		if (customer == null) 
+		{ 
+			Console.WriteLine("Customer Not Found :)");
+			return;
+		}
+
+		var sales = data.Sales
+			.Where(s => s.CustomerId == customerId);
+
+		DisplayFilteredSales(data, sales, $"Sales for {customer.Name}");
+	}
+
+	// Search sales by Product.
+	public static void DisplaySalesByProduct(DataStore data, int productId)
+	{
+		var product = data.Products
+			.FirstOrDefault(p => p.Id == productId);
+
+		if (product == null)
+		{
+			Console.WriteLine("Customer Not Found :)");
+			return;
+		}
+
+		var sales = data.Sales
+			.Where(s => s.ProductId == productId);
+
+		DisplayFilteredSales(data, sales, $"Sales for {product.Name}");
+	}
+
+	// Search sales by category.
+	public static void DisplaySalesByCategory(DataStore data, int categoryId)
+	{
+		var category = data.Categories.FirstOrDefault(c => c.Id == categoryId);
+		if(category == null)
+		{
+			Console.WriteLine("Category Not Found :)");
+			return;
+		}
+
+		var sales = data.Sales
+			.Where(s => data.Products.Any(p => 
+			p.Id == s.ProductId && 
+			p.CategoryId == categoryId));
+
+		DisplayFilteredSales(data, sales, $"Sales for {category.Name}");
+	}
+
+	// Filter sales within a date range.
+	public static void DisplaySalesByDateRange(DataStore data, DateTime startDate, DateTime endDate)
+	{
+		var sales = data.Sales
+			.Where(s => s.SaleDate >= startDate && s.SaleDate <= endDate);
+
+		DisplayFilteredSales(data, sales, $"Sales from {startDate:dd/MM/yyyy} to {endDate:dd/MM/yyyy}");
+	}
+
+	// Shared method to display filtered sales.
+	private static void DisplayFilteredSales(DataStore data, IEnumerable<Sale> sales, string reportTitle)
+	{
+		Console.WriteLine($"\n========== {reportTitle} ==========");
+
+		Console.WriteLine(
+			"ID".PadRight(8) +
+			"CUSTOMER".PadRight(18) +
+			"PRODUCT".PadRight(18) +
+			"QTY".PadRight(8) +
+			"TOTAL".PadRight(15) +
+			"DATE");
+
+		Console.WriteLine(new string('-', 85));
+
+		bool hasSales = false;
+
+		foreach (var sale in sales)
+		{
+			hasSales = true;
+
+			var customer = data.Customers
+				.First(c => c.Id == sale.CustomerId);
+
+			var product = data.Products
+				.First(p => p.Id == sale.ProductId);
+
+			decimal total = product.Price * sale.Quantity;
+
+			Console.WriteLine(
+				sale.Id.ToString().PadRight(8) +
+				customer.Name.PadRight(18) +
+				product.Name.PadRight(18) +
+				sale.Quantity.ToString().PadRight(8) +
+				total.ToString("N2").PadRight(15) +
+				sale.SaleDate.ToString("dd/MM/yyyy"));
+		}
+
+		if (!hasSales)
+		{
+			Console.WriteLine("No sales found matching your search.");
+		}
+
+		Console.WriteLine(new string('-', 85));
+	}
+
+	#endregion
+
+
+
+	#region Additional Queries
+
+	// Display products whose prices exceed a specified amount.
+	public static void DisplayExpensiveProducts(DataStore data, decimal minimumPrice)
+	{
+		var products = data.Products
+			.Where(p => p.Price > minimumPrice);
+
+		Console.WriteLine($"\nProducts above {minimumPrice}:");
+
+		foreach (var product in products)
+		{
+			Console.WriteLine(
+				$"Product ID: {product.Id}, " +
+				$"Name: {product.Name}, " +
+				$"Price: {product.Price}");
+		}
+	}
+
+	// Display sales whose total amount exceeds a specified amount.
+	public static void FilterSalesAboveAmount(DataStore data, decimal amount)
+	{
+		var sales = data.Sales
+			.Where(s =>
+			{
+				Product product = data.Products
+					.First(p => p.Id == s.ProductId);
+
+				return product.Price * s.Quantity > amount;
+			});
+
+		Console.WriteLine($"\nSales above {amount}:");
+
+		foreach (var sale in sales)
+		{
+			Product product = data.Products
+				.First(p => p.Id == sale.ProductId);
+
+			decimal totalAmount = product.Price * sale.Quantity;
+
+			Console.WriteLine(
+				$"Sale ID: {sale.Id}, " +
+				$"Product: {product.Name}, " +
+				$"Quantity: {sale.Quantity}, " +
+				$"Total Amount: {totalAmount}");
+		}
+	}
+
+	// Display customers who have at least one purchase.
+	public static void DisplayCustomersWithPurchases(DataStore data)
+	{
+		var customers = data.Customers
+			.Where(c => data.Sales.Any(s => s.CustomerId == c.Id));
+
+		Console.WriteLine("\nCustomers With Purchases:");
+
+		foreach (var customer in customers)
+		{
+			Console.WriteLine(
+				$"Customer ID: {customer.Id}, Name: {customer.Name}");
+		}
+	}
+	#endregion
 
 }
+
 
 
 
