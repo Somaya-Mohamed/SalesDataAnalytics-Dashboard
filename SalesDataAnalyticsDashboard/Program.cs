@@ -1,6 +1,7 @@
 ﻿using SalesDataAnalyticsDashboard.Data;
 using SalesDataAnalyticsDashboard.Models;
 using SalesDataAnalyticsDashboard.Services;
+using SalesDataAnalyticsDashboard.UI;
 
 //Console.WriteLine("بسم الله");
 
@@ -39,5 +40,19 @@ using SalesDataAnalyticsDashboard.Services;
 //Console.WriteLine($"Sales: {data.Sales.Count}");
 
 //----------- Test TASK_01 :) -------------------
+//DataStore data = new();
+//Task01_ExecutionConcepts.Run(data);
+
+//----------- Test TASK_02 :) -------------------
+//DataStore data = new();
+//Task02_FilteringAndQuantifiers.FilterSalesAboveAmount(data, 5000);
+//Task02_FilteringAndQuantifiers.FindCustomersWithPurchases(data);
+//Task02_FilteringAndQuantifiers.CheckAllProductsHaveValidPrices(data);
+//Task02_FilteringAndQuantifiers.FindSalesByCustomer(data, 1);
+//Task02_FilteringAndQuantifiers.CheckCustomerExists(data, 71);
+
+//----------- Test DashBoardConsole :) -------------------
 DataStore data = new();
-Task01_ExecutionConcepts.Run(data);
+
+ConsoleMenu consoleMenu = new ConsoleMenu(data);
+consoleMenu.Run();

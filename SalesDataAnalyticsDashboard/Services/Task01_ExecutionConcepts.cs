@@ -5,39 +5,34 @@ namespace SalesDataAnalyticsDashboard.Services;
 
 public static class Task01_ExecutionConcepts
 {
-	//------------------------------------------------------- TASK_01 ---------------------------------------------------
-
-	// 1. Demonstrate how a deferred query reacts
-	private static void DemonstrateDeferredExecution()
+	// 1. Demonstrate deferred execution.
+	public static void DemonstrateDeferredExecution()
 	{
 		Console.WriteLine("\n--- Deferred Execution ---");
 
 		List<Customer> customers = new()
 		{
 			new(111, "Hamoza", "hamoza@gmail.com"),
-			new(113, "Sasa", "sasa@gmail.com")        
+			new(113, "Sasa", "sasa@gmail.com")
 		};
 
-		var quey01 = customers
+		var query = customers
 			.Where(c => c.Name.StartsWith("S"));
 
 		Console.WriteLine("Query created.");
 
-		customers.Add(new Customer(711, "Samsoma","som@gmail.com"));
+		customers.Add(new Customer(711, "Samsoma", "som@gmail.com"));
 
 		Console.WriteLine("Executing query...");
 
-		Console.WriteLine("Data :");
-		foreach (var item in quey01)
+		foreach (var customer in query)
 		{
-			Console.WriteLine(item.Name);
+			Console.WriteLine(customer.Name);
 		}
-
 	}
 
 	// 2. Demonstrate immediate execution using ToList.
-
-	private static void DemonstrateImmediateExecution()
+	public static void DemonstrateImmediateExecution()
 	{
 		Console.WriteLine("\n--- Immediate Execution ---");
 
@@ -47,30 +42,26 @@ public static class Task01_ExecutionConcepts
 			new(113, "Sasa", "sasa@gmail.com")
 		};
 
-		var quey02 = customers
+		var query = customers
 			.Where(c => c.Name.StartsWith("S"))
 			.ToList();
 
-		Console.WriteLine("Query created.");
+		Console.WriteLine("Query executed and result stored.");
 
 		customers.Add(new Customer(711, "Samsoma", "som@gmail.com"));
 
-		Console.WriteLine("Stored result...");
-
-		Console.WriteLine("Data :");
-		foreach (var item in quey02)
+		foreach (var customer in query)
 		{
-			Console.WriteLine(item.Name);
+			Console.WriteLine(customer.Name);
 		}
-
 	}
 
 	// 3. Demonstrate multiple enumeration.
-	private static void DemonstrateMultipleEnumeration(DataStore data)
+	public static void DemonstrateMultipleEnumeration(DataStore data)
 	{
 		Console.WriteLine("\n--- Multiple Enumeration ---");
 
-		var query03 = data.Customers
+		var query = data.Customers
 			.Where(c =>
 			{
 				Console.WriteLine($"Checking {c.Name}...");
@@ -79,29 +70,28 @@ public static class Task01_ExecutionConcepts
 
 		Console.WriteLine("\nFirst iteration:");
 
-		foreach (var customer in query03)
+		foreach (var customer in query)
 		{
 			Console.WriteLine(customer.Name);
 		}
 
 		Console.WriteLine("\nSecond iteration:");
 
-		foreach (var customer in query03)
+		foreach (var customer in query)
 		{
 			Console.WriteLine(customer.Name);
 		}
 	}
 
-	// 4. Demonstrate how a LINQ query captures an external variable.
-	private static void DemonstrateCapturedVariables(DataStore dataStore)
+	// 4. Demonstrate captured variables.
+	public static void DemonstrateCapturedVariables(DataStore data)
 	{
 		Console.WriteLine("\n--- Captured Variables ---");
 
 		string searchPrefix = "S";
 
-		var query = dataStore.Customers.Where(
-			c => c.Name.StartsWith(searchPrefix)
-		);
+		var query = data.Customers
+			.Where(c => c.Name.StartsWith(searchPrefix));
 
 		searchPrefix = "A";
 
@@ -113,25 +103,8 @@ public static class Task01_ExecutionConcepts
 		}
 	}
 
-	// 5. Add a real query to the Sales Dashboard.
-	private static void DemonstrateDashboardQuery(DataStore data)
-	{
-		Console.WriteLine("\n--- Dashboard Query ---");
-
-		var expensiveProducts = data.Products
-			.Where(product => product.Price >= 10000m)
-			.ToList();
-
-		foreach (var product in expensiveProducts)
-		{
-			Console.WriteLine($"{product.Name} - {product.Price}");
-		}
-	}
-
-
-	// 6. Practice Problem 1:
-	// Modify the source collection before executing a deferred query.
-	private static void Practice01_DeferredQuery(DataStore data)
+	// 5. Practice: Modify the source collection before executing a deferred query.
+	public static void Practice01_DeferredQuery(DataStore data)
 	{
 		Console.WriteLine("\n--- Practice 01: Deferred Query ---");
 
@@ -148,20 +121,17 @@ public static class Task01_ExecutionConcepts
 		}
 	}
 
-	// 7. Practice Problem 2:
-	// Compare deferred execution with immediate execution using ToArray.
-	private static void Practice02_ToArray(DataStore data)
+	// 6. Practice: Compare deferred execution with immediate execution using ToArray.
+	public static void Practice02_ToArray(DataStore data)
 	{
 		Console.WriteLine("\n--- Practice 02: ToArray ---");
 
 		List<Product> products = new(data.Products);
 
-		// ToArray executes the query immediately.
 		Product[] result = products
 			.Where(p => p.Price < 1000m)
 			.ToArray();
 
-		// Add a product after the query has been executed.
 		products.Add(new Product(998, "Budget Mouse", 1, 300m));
 
 		foreach (var product in result)
@@ -170,9 +140,8 @@ public static class Task01_ExecutionConcepts
 		}
 	}
 
-	// 8. Practice Problem 3:
-	// Observe how many times a deferred query is executed.
-	private static void Practice03_MultipleEnumeration(DataStore data)
+	// 7. Practice: Observe multiple enumeration.
+	public static void Practice03_MultipleEnumeration(DataStore data)
 	{
 		Console.WriteLine("\n--- Practice 03: Multiple Enumeration ---");
 
@@ -180,7 +149,6 @@ public static class Task01_ExecutionConcepts
 			.Where(s =>
 			{
 				Console.WriteLine($"Checking Sale {s.Id}");
-
 				return s.Quantity >= 2;
 			});
 
@@ -199,9 +167,8 @@ public static class Task01_ExecutionConcepts
 		}
 	}
 
-	// 9. Practice Problem 4:
-	// Change a captured variable before query execution.
-	private static void Practice04_CapturedVariable(DataStore data)
+	// 8. Practice: Change a captured variable before query execution.
+	public static void Practice04_CapturedVariable(DataStore data)
 	{
 		Console.WriteLine("\n--- Practice 04: Captured Variable ---");
 
@@ -220,17 +187,14 @@ public static class Task01_ExecutionConcepts
 		}
 	}
 
-	// 10. Practice Problem 5:
-	// Write the same query using Method Syntax and Query Syntax.
-	private static void Practice05_QuerySyntax(DataStore data)
+	// 9. Practice: Compare Method Syntax and Query Syntax.
+	public static void Practice05_QuerySyntax(DataStore data)
 	{
 		Console.WriteLine("\n--- Practice 05: Method vs Query Syntax ---");
 
-		// Method Syntax.
 		var methodResult = data.Customers
 			.Where(c => c.Name.StartsWith("S"));
 
-		// Query Syntax.
 		var queryResult =
 			from customer in data.Customers
 			where customer.Name.StartsWith("S")
@@ -251,11 +215,10 @@ public static class Task01_ExecutionConcepts
 		}
 	}
 
-	// 11. Practice Problem 6:
-	// Demonstrate that Any executes immediately and returns a bool.
-	private static void Practice06_AnyExecution(DataStore data)
+	// 10. Practice: Demonstrate that Any executes immediately.
+	public static void Practice06_AnyExecution(DataStore data)
 	{
-		Console.WriteLine("\n--- Practice 06: Immediate Execution with Any ---");
+		Console.WriteLine("\n--- Practice 06: Any Execution ---");
 
 		List<Product> products = new(data.Products);
 
@@ -267,16 +230,13 @@ public static class Task01_ExecutionConcepts
 		Console.WriteLine($"Has expensive product: {hasExpensiveProduct}");
 	}
 
-
-
+	// Run all Task 01 examples and practice problems.
 	public static void Run(DataStore data)
 	{
 		DemonstrateDeferredExecution();
 		DemonstrateImmediateExecution();
 		DemonstrateMultipleEnumeration(data);
 		DemonstrateCapturedVariables(data);
-		DemonstrateDashboardQuery(data);
-
 
 		Practice01_DeferredQuery(data);
 		Practice02_ToArray(data);
@@ -286,4 +246,3 @@ public static class Task01_ExecutionConcepts
 		Practice06_AnyExecution(data);
 	}
 }
-	
