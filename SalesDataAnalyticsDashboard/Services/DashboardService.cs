@@ -26,46 +26,49 @@ public static class DashboardService
 				var product = data.Products
 					.First(p => p.Id == s.ProductId);
 
-				return new
-				{
-					SaleId = s.Id,
-					CustomerName = customer.Name,
-					ProductName = product.Name,
-					ProductQuantity = s.Quantity,
-					Total = product.Price * s.Quantity,
-					SaleDate = s.SaleDate
-				};
+				return new SalesReportDto
+				(
+					s.Id,
+					customer.Name,
+				    product.Name,
+					s.Quantity,
+					product.Price,
+					product.Price * s.Quantity,
+					s.SaleDate
+				);
 			});
 
 		switch (sortOption)
 		{
 			case SalesSortOption.Revenue:
 				salesReport = salesReport
-					.OrderByDescending(s => s.Total);
+					.OrderByDescending(s => s.Total)
+					.ThenByDescending(s => s.SaleDate);
 				break;
 
 			case SalesSortOption.Quantity:
 				salesReport = salesReport
-					.OrderByDescending(s => s.ProductQuantity);
+					.OrderByDescending(s => s.ProductQuantity)
+					.ThenByDescending(s => s.Total);
 				break;
 
 			case SalesSortOption.Date:
 				salesReport = salesReport
-					.OrderByDescending(s => s.SaleDate);
+					.OrderByDescending(s => s.SaleDate)
+					.ThenByDescending(s => s.Total);
 				break;
 		}
 
-		Console.WriteLine("\n============================== SALES REPORT ==============================");
+		Console.WriteLine("\n================================= SALES REPORT =================================\n");
 
 		Console.WriteLine(
 			"ID".PadRight(8) +
 			"CUSTOMER".PadRight(18) +
 			"PRODUCT".PadRight(18) +
+			"UNIT PRICE".PadRight(15) +
 			"QTY".PadRight(8) +
 			"TOTAL".PadRight(15) +
 			"DATE");
-
-		Console.WriteLine(new string('-', 85));
 
 		foreach (var sale in salesReport)
 		{
@@ -73,6 +76,7 @@ public static class DashboardService
 				sale.SaleId.ToString().PadRight(8) +
 				sale.CustomerName.PadRight(18) +
 				sale.ProductName.PadRight(18) +
+				sale.UnitPrice.ToString("N2").PadRight(15) +
 				sale.ProductQuantity.ToString().PadRight(8) +
 				sale.Total.ToString("N2").PadRight(15) +
 				sale.SaleDate.ToString("dd/MM/yyyy"));
@@ -80,52 +84,13 @@ public static class DashboardService
 
 		Console.WriteLine(new string('-', 85));
 	}
+	
 	#endregion
 
 	#region B — Sales Search & Filtering
 	// -------------------------------------------------------------------------------------  B — Sales Search & Filtering ---------------------------------------------------------------------------
 
 	// Display all sales belonging to a selected customer.
-	public static void DisplayCustomerSales(DataStore data, int customerId)
-	{
-		var customer = data.Customers
-			.FirstOrDefault(c => c.Id == customerId);
-
-		if (customer == null)
-		{
-			Console.WriteLine("Customer not found.");
-			return;
-		}
-
-		var sales = data.Sales
-			.Where(s => s.CustomerId == customerId);
-
-		Console.WriteLine($"\nSales for {customer.Name}:");
-
-		bool hasSales = false;
-
-		foreach (var sale in sales)
-		{
-			hasSales = true;
-
-			Product product = data.Products
-				.First(p => p.Id == sale.ProductId);
-
-			decimal totalAmount = product.Price * sale.Quantity;
-
-			Console.WriteLine(
-				$"Sale ID: {sale.Id}, " +
-				$"Product: {product.Name}, " +
-				$"Quantity: {sale.Quantity}, " +
-				$"Total: {totalAmount}");
-		}
-
-		if (!hasSales)
-		{
-			Console.WriteLine("This customer has no purchases.");
-		}
-	}
-
 	// Search sales by customer.
 	public static void DisplaySalesByCustomer(DataStore data, int customerId)
 	{
@@ -152,7 +117,7 @@ public static class DashboardService
 
 		if (product == null)
 		{
-			Console.WriteLine("Customer Not Found :)");
+			Console.WriteLine("Product Not Found :)");
 			return;
 		}
 
@@ -184,7 +149,7 @@ public static class DashboardService
 	public static void DisplaySalesByDateRange(DataStore data, DateTime startDate, DateTime endDate)
 	{
 		var sales = data.Sales
-			.Where(s => s.SaleDate >= startDate && s.SaleDate <= endDate);
+			.Where(s => s.SaleDate.Date >= startDate.Date && s.SaleDate.Date <= endDate.Date);
 
 		DisplayFilteredSales(data, sales, $"Sales from {startDate:dd/MM/yyyy} to {endDate:dd/MM/yyyy}");
 	}
@@ -237,7 +202,34 @@ public static class DashboardService
 
 	#endregion
 
+	#region C - Sales Analytics
+	// -------------------------------------------------------------------------------------  C — Sales Analytics ---------------------------------------------------------------------------
 
+	//Display the highest-value and lowest-value sales.
+	public static void DisplayHighestAndLowestSales(DataStore data)
+	{
+		var sales = data.Sales
+			.Select(s =>
+			{
+				var products = data.Products
+				.First(p => p.Id == s.ProductId);
+
+				return new
+				{
+					SaleId = s.Id,
+					ProductName = products.Name,
+					TotalPrice = products.Price * s.Quantity
+				};
+			});
+
+		var highestSale = sales
+			.MaxBy(s => s.TotalPrice);
+
+		var lowestSale = sales
+			.MinBy(s => s.TotalPrice);
+	}
+
+	#endregion
 
 	#region Additional Queries
 
