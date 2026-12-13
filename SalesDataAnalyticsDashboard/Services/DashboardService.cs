@@ -339,7 +339,197 @@ public static class DashboardService
 		}
 	}
 
+	// Join sales with customer and product information.
+	public static void DisplaySalesWithCustomerAndProduct(DataStore data)
+	{
+		var salesReport = data.Sales
+			.Join(
+			data.Customers,
+			sale => sale.CustomerId,
+			customer => customer.Id,
+			(sale, customer) => new
+			{
+				Sale = sale,
+				CustomerName = customer.Name
+			})
 
+			.Join(
+			data.Products,
+			outer => outer.Sale.ProductId,
+			product => product.Id,
+			(outer, product) => new SalesReportDto
+			(
+				outer.Sale.Id,
+				outer.CustomerName,
+				product.Name,
+				outer.Sale.Quantity,
+				product.Price,
+				product.Price * outer.Sale.Quantity,
+				outer.Sale.SaleDate
+			))
+
+			.OrderByDescending(sale => sale.SaleDate)
+		    .ThenBy(sale => sale.SaleId)
+		    .ToList();
+
+		Console.WriteLine("\nSales With Customer And Product Details");
+		Console.WriteLine("------------------------------------------------------------");
+
+		if (!salesReport.Any())
+		{
+			Console.WriteLine("No sales records available.");
+			return;
+		}
+
+		DisplaySalesReportDto(salesReport, "Sales Report");
+	}
+
+	// Find the top - selling products.
+	public static void DisplayTopSellingProducts(DataStore data)
+	{
+		var ProductSales = data.Sales
+			.Join(
+			data.Products,
+			sale => sale.ProductId,
+			product => product.Id,
+			(sale, product) => new
+			{
+				ProductId = product.Id,
+				ProductName = product.Name,
+				ProductQuantity = sale.Quantity,
+				Revenue = product.Price * sale.Quantity
+			})
+
+			.GroupBy(outer => new
+			{
+				outer.ProductId,
+				outer.ProductName
+			})
+
+			.Select(outer => new
+			{
+				ProductId = outer.Key.ProductId,
+				ProductName = outer.Key.ProductName,
+				TotalQuantity = outer.Sum(item => item.ProductQuantity),
+				TotalRevenue = outer.Sum(item => item.Revenue)
+			})
+			.ToList();
+
+		var topByQuantity = ProductSales
+			.OrderByDescending(item => item.TotalQuantity)
+			.FirstOrDefault();
+
+		var topByRevenue = ProductSales
+			.OrderByDescending(item => item.TotalRevenue)
+			.FirstOrDefault();
+
+		Console.WriteLine("\nTop Selling Products");
+		Console.WriteLine("--------------------------------");
+
+		if (topByQuantity != null)
+		{
+			Console.WriteLine(
+				$"Top By Quantity: {topByQuantity.ProductName} " +
+				$"({topByQuantity.TotalQuantity} units)");
+		}
+
+		if (topByRevenue != null)
+		{
+			Console.WriteLine(
+				$"Top By Revenue: {topByRevenue.ProductName} " +
+				$"({topByRevenue.TotalRevenue:C})");
+		}
+
+	}
+
+	// Display customers who have never made a purchase.
+	public static void DisplayCustomersWithoutPurchases(DataStore data)
+	{
+		var customersWithoutPurchases = data.Customers
+			.GroupJoin(
+			data.Sales,
+			customer => customer.Id,
+			sale => sale.CustomerId,
+			(customer, sale) => new
+			{
+				Customers = customer,
+				Sales = sale
+			})
+
+			.SelectMany(
+			outer => outer.Sales.DefaultIfEmpty(),
+			(outer, sale) => new
+			{
+				Customerr = outer.Customers,
+				Salle = sale
+			})
+
+			.Where(outer => outer.Salle == null)
+			.Select(outer => outer.Customerr)
+			.ToList();
+
+		Console.WriteLine("\nCustomers Without Purchases");
+		Console.WriteLine("--------------------------------");
+
+		if (!customersWithoutPurchases.Any())
+		{
+			Console.WriteLine("All customers have made purchases.");
+			return;
+		}
+
+		foreach (var customer in customersWithoutPurchases)
+		{
+			Console.WriteLine(
+				$"{customer.Name,-15} Purchases: 0 | Revenue: 0");
+		}
+	}
+
+	// Display a summary of the dashboard analytics.
+	public static void DisplayAnalyticsSummary(DataStore data)
+	{
+		var salesReport = BuildSalesReport(data, data.Sales);
+
+		if (salesReport.Count == 0)
+		{
+			Console.WriteLine("No sales data available.");
+			return;
+		}
+
+		int totalSales = salesReport.Count;
+
+		decimal totalRevenue = salesReport.Sum(s => s.Total);
+
+		decimal averageOrderValue = salesReport.Average(s => s.Total);
+
+		var highestSale = salesReport.MaxBy(s => s.Total);
+		var lowestSale = salesReport.MinBy(s => s.Total);
+
+		int totalCustomers = data.Customers.Count;
+
+		int customersWithPurchases = data.Customers
+			.Count(customer => data.Sales
+			.Any(sale => sale.CustomerId == customer.Id));
+
+		int customersWithoutPurchases =
+			totalCustomers - customersWithPurchases;
+
+		Console.WriteLine("\n========== Analytics Summary ==========");
+
+		Console.WriteLine($"Total Sales: {totalSales}");
+		Console.WriteLine($"Total Revenue: {totalRevenue:C}");
+		Console.WriteLine($"Average Order Value: {averageOrderValue:C}");
+
+		Console.WriteLine($"Highest Sale: {highestSale!.Total:C} (Sale ID: {highestSale.SaleId})");
+
+		Console.WriteLine($"Lowest Sale: {lowestSale!.Total:C} (Sale ID: {lowestSale.SaleId})");
+
+		Console.WriteLine($"Total Customers: {totalCustomers}");
+		Console.WriteLine($"Customers With Purchases: {customersWithPurchases}");
+		Console.WriteLine($"Customers Without Purchases: {customersWithoutPurchases}");
+		Console.WriteLine($"Total Products: {data.Products.Count}");
+
+		Console.WriteLine("=======================================");
+	}
 
 	#endregion
 

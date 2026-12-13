@@ -93,12 +93,10 @@ public class ConsoleMenu
 					break;
 
 				case "3":
-					// C - Sales Analytics will be implemented later.
 					ShowSalesAnalyticsMenu();
 					break;
 
 				case "4":
-					// D - Report Management will be implemented later.
 					WriteError("Report Management is not implemented yet.");
 					Pause();
 					break;
@@ -258,53 +256,70 @@ public class ConsoleMenu
 		while (!goBack)
 		{
 			ClearConsole();
-
 			DisplayHeader("C - SALES ANALYTICS");
 
 			WriteOption("1", "Highest and Lowest Sales");
 			WriteOption("2", "Total Revenue and Average Order Value");
-			WriteOption("3", "Display Revenue By Category");
-			WriteOption("0", "Back to Dashboard");
-
-			Console.WriteLine();
+			WriteOption("3", "Revenue By Category");
+			WriteOption("4", "Revenue Per Customer");
+			WriteOption("5", "Sales With Customer And Product Details");
+			WriteOption("6", "Top Selling Products");
+			WriteOption("7", "Customers Without Purchases");
+			WriteOption("8", "Analytics Summary");
+			WriteOption("0", "Back");
 
 			int choice = ReadInt("Select an option: ");
+
+			ClearConsole();
 
 			switch (choice)
 			{
 				case 1:
-					ClearConsole();
 					DashboardService.DisplayHighestAndLowestSales(_data);
-
-					Pause();
 					break;
 
 				case 2:
-					ClearConsole();
 					DashboardService.TotalRevenueAndAverageOrderValue(_data);
-
-					Pause();
 					break;
 
 				case 3:
-					ClearConsole();
 					DashboardService.DisplayRevenueByCategory(_data);
+					break;
 
-					Pause();
+				case 4:
+					DashboardService.DisplayRevenuePerCustomer(_data);
+					break;
+
+				case 5:
+					DashboardService.DisplaySalesWithCustomerAndProduct(_data);
+					break;
+
+				case 6:
+					DashboardService.DisplayTopSellingProducts(_data);
+					break;
+
+				case 7:
+					DashboardService.DisplayCustomersWithoutPurchases(_data);
+					break;
+
+				case 8:
+					DashboardService.DisplayAnalyticsSummary(_data);
 					break;
 
 				case 0:
 					goBack = true;
-					break;
+					continue;
 
 				default:
 					WriteError("Invalid option.");
-					Pause();
 					break;
 			}
+
+			if (!goBack)
+				Pause();
 		}
 	}
-	
+
 	// LINQ practice menu.
 	private void ShowPracticeMenu()
 	{
