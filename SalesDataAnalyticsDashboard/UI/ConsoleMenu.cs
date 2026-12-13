@@ -97,9 +97,14 @@ public class ConsoleMenu
 					break;
 
 				case "4":
-					WriteError("Report Management is not implemented yet.");
-					Pause();
-					break;
+					{
+						int pageNumber = ReadInt("Enter page number: ");
+						int pageSize = ReadInt("Enter page size: ");
+
+						DashboardService.DisplayPaginatedSalesReport(_data, pageNumber, pageSize);
+						Pause();
+						break;
+					}
 
 				case "5":
 					ShowMoreQueriesMenu();

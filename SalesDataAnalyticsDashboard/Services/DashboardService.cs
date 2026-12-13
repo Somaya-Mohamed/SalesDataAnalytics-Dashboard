@@ -533,6 +533,68 @@ public static class DashboardService
 
 	#endregion
 
+	#region D — Pagination
+
+	// Implement pagination for large sales reports.
+	public static void DisplayPaginatedSalesReport(DataStore data, int pageNumber, int pageSize)
+	{
+		if (pageNumber < 1)
+		{
+			Console.WriteLine("Page number must be greater than zero.");
+			return;
+		}
+
+		if (pageSize < 1)
+		{
+			Console.WriteLine("Page size must be greater than zero.");
+			return;
+		}
+
+		var salesReport = BuildSalesReport(data, data.Sales);
+
+		int totalRecords = salesReport.Count;
+
+		if (totalRecords == 0)
+		{
+			Console.WriteLine("No sales records available.");
+			return;
+		}
+
+ 		int totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+
+ 		if (pageNumber > totalPages)
+		{
+			Console.WriteLine(
+				$"Invalid page. Available pages: 1 to {totalPages}.");
+			return;
+		}
+
+ 		int recordsToSkip = (pageNumber - 1) * pageSize;
+
+ 		var page = salesReport
+			.OrderByDescending(s => s.SaleDate)
+			.ThenBy(s => s.SaleId)
+			.Skip(recordsToSkip)
+			.Take(pageSize)
+			.ToList();
+
+		Console.WriteLine("\n========== PAGINATED SALES REPORT ==========");
+
+		Console.WriteLine($"Page: {pageNumber} / {totalPages}");
+		Console.WriteLine($"Total Records: {totalRecords}");
+		Console.WriteLine($"Page Size: {pageSize}");
+
+		Console.WriteLine("--------------------------------------------");
+
+		DisplaySalesReportDto(page, "Sales Report");
+
+		Console.WriteLine("--------------------------------------------");
+		Console.WriteLine(
+			$"Showing {page.Count} record(s) on page {pageNumber}.");
+	}
+
+	#endregion
+
 	#region Additional Queries
 
 	// Display products whose prices exceed a specified amount.
