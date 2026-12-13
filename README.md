@@ -1,6 +1,6 @@
 # Sales Data Analytics Dashboard
 
-A console-based application built with **C# and .NET 8** to explore, filter, transform, and analyze sales data using LINQ.
+A console-based application built with **C# and .NET 10** to explore, filter, transform, and analyze sales data using LINQ.
 
 The project demonstrates practical LINQ techniques through business-oriented reports, including sales filtering, sorting, grouping, joining, aggregation, and pagination.
 
@@ -271,6 +271,6 @@ Through this project, the goal is to demonstrate the ability to:
 ---
 
 **Project:** Sales Data Analytics Dashboard  
-**Framework:** .NET 8  
+**Framework:** .NET 10  
 **Language:** C#  
 **Application Type:** Console Application
